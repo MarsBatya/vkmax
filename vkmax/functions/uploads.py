@@ -12,7 +12,7 @@ class UploadMethods(RawClient):
     async def download_video(
         self,
         chat_id: int,
-        message_id: str,
+        message_id: str | int,
         video_id: int,
     ) -> str:
         """Requests a direct link to download the video.
@@ -29,7 +29,7 @@ class UploadMethods(RawClient):
             payload={
                 "videoId": video_id,
                 "chatId": chat_id,
-                "messageId": message_id,
+                "messageId": int(message_id),
             },
         )
 
@@ -51,7 +51,7 @@ class UploadMethods(RawClient):
     async def download_file(
         self,
         chat_id: int,
-        message_id: str,
+        message_id: str | int,
         file_id: int,
     ) -> str:
         """Requests a direct link to download the file"""
@@ -61,7 +61,7 @@ class UploadMethods(RawClient):
             payload={
                 "fileId": file_id,
                 "chatId": chat_id,
-                "messageId": message_id,
+                "messageId": int(message_id),
             },
         )
         if not resp:

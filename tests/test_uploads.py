@@ -32,7 +32,7 @@ async def test_download_video_selects_highest_resolution(make_client, payload):
     assert client._connection.sent[0]["payload"] == {
         "videoId": 789,
         "chatId": 123,
-        "messageId": "456",
+        "messageId": 456,
     }
 
 
@@ -81,6 +81,36 @@ async def test_download_video_missing_response(make_client, monkeypatch):
 
     with pytest.raises(ValueError, match="Video not found"):
         await client.download_video(123, "456", 789)
+
+
+@pytest.mark.parametrize("message_id", ["456", 456])
+async def test_download_file_sends_int_message_id(make_client, message_id):
+    client = await make_client(
+        responses=[{"payload": {"url": "https://fd.example/file"}}],
+    )
+
+    url = await client.download_file(123, message_id, 789)
+
+    assert url == "https://fd.example/file"
+    assert client._connection.sent[0]["opcode"] == 88
+    assert client._connection.sent[0]["payload"] == {
+        "fileId": 789,
+        "chatId": 123,
+        "messageId": 456,
+    }
+    assert type(client._connection.sent[0]["payload"]["messageId"]) is int
+
+
+async def test_download_file_missing_response(make_client, monkeypatch):
+    client = await make_client()
+
+    async def invoke_method(**kwargs):
+        return None
+
+    monkeypatch.setattr(client, "invoke_method", invoke_method)
+
+    with pytest.raises(ValueError, match="File not found"):
+        await client.download_file(123, "456", 789)
 
 
 class TrackingStream(io.BytesIO):
